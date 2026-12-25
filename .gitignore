@@ -1,0 +1,10 @@
+.venv/
+venv/
+
+build/
+
+*.egg-info
+
+*.jpg
+
+testscript.py
