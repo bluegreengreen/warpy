@@ -111,6 +111,11 @@ class CrossSubtract(_CrossEffector):
         return a - b
 
 
+class CrossExponent(_CrossEffector):
+    def _op(self, a: float, b: float) -> float:
+        return a**b
+
+
 class WeightedMultiply(Effect):
     def __init__(self, mul_r: float, mul_g: float, mul_b: float) -> "Greyscale":
         self.mul_r = mul_r
@@ -122,5 +127,37 @@ class WeightedMultiply(Effect):
 
         for r, g, b in p:
             new_p.append([r * self.mul_r, g * self.mul_g, b * self.mul_b])
+
+        return new_p
+
+
+class Invert(Effect):
+    def apply(self, p: list[NormalisedRGB]) -> list[NormalisedRGB]:
+        new_p = []
+
+        for r, g, b in p:
+            new_p.append([1 - r, 1 - g, 1 - b])
+
+        return new_p
+
+
+class Quantize(Effect):
+    def __init__(self, step: float) -> "Quantize":
+        self.step = step
+
+    def _round_to_step(self, val: float) -> float:
+        return round(val / self.step) * self.step
+
+    def apply(self, p: list[NormalisedRGB]) -> list[NormalisedRGB]:
+        new_p = []
+
+        for r, g, b in p:
+            new_p.append(
+                [
+                    self._round_to_step(r),
+                    self._round_to_step(g),
+                    self._round_to_step(b),
+                ]
+            )
 
         return new_p
